@@ -131,7 +131,9 @@
                 <div class="form-grid">
                   <div class="field">
                     <label for="qDestination">Destination country <span class="req" aria-hidden="true">*</span></label>
-                    <input class="input" id="qDestination" name="destination" type="text" autocomplete="country-name" required data-msg-empty="Please enter the destination country.">
+                    <select class="input" id="qDestination" name="destination" autocomplete="country-name" required data-msg-empty="Please select the destination country.">
+                      <option value="">Select a country…</option>
+                    </select>
                     <p class="field__error" hidden></p>
                   </div>
                   <div class="field">
@@ -370,6 +372,7 @@
 
   <script src="assets/vendor/lucide.min.js"></script>
   <script src="assets/vendor/aos.js"></script>
+  <script src="js/countries.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

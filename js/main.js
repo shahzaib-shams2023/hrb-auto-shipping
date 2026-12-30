@@ -195,6 +195,19 @@
     });
   }
 
+  /* Quote form destination country dropdown -------------------------------- */
+  var destinationSelect = doc.getElementById("qDestination");
+  if (destinationSelect && Array.isArray(window.HRB_COUNTRIES)) {
+    var countryFragment = doc.createDocumentFragment();
+    window.HRB_COUNTRIES.forEach(function (name) {
+      var option = doc.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      countryFragment.appendChild(option);
+    });
+    destinationSelect.appendChild(countryFragment);
+  }
+
   /* Quote form prefill from URL (?method=roro|container) ------------------- */
   var methodSelect = doc.getElementById("qMethod");
   if (methodSelect) {

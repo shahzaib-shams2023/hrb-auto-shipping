@@ -2081,7 +2081,7 @@ h4,
 .input:focus {
   outline: none;
   border-color: var(--accent);
-  background: var(--white);
+  background-color: var(--white);
   box-shadow: 0 0 0 4px rgba(232, 112, 42, 0.16);
 }
 
@@ -2100,7 +2100,7 @@ textarea.input {
 
 .field.is-invalid .input {
   border-color: #a9281d;
-  background: #fdf6f5;
+  background-color: #fdf6f5;
 }
 
 .field.is-invalid .input:focus {

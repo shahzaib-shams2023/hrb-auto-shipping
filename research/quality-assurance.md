@@ -39,6 +39,7 @@ In addition, a static source audit verified that every relative `href`/`src` res
 | AOS — reduced motion (12 pages) | **PASS** — below-fold elements start `opacity: 0` with no transform, fade in over 280 ms; 0 console errors; all 12 pages initialise their `[data-aos]` elements (`aos-init` counts match) |
 | CTA backgrounds — 10 CTA bands × 2 viewports | **PASS** — each band's local free-source background photo loads, covers the section (`object-fit: cover`), and keeps text/buttons legible under the gradient overlay; 0 console errors |
 | Page-hero backgrounds — 11 inner-page heroes × 2 viewports | **PASS** — every hero's local free-source photo loads, covers the section (`object-fit: cover`), carries descriptive alt text, and keeps text legible under the gradient overlay; the 4 previously plain heroes (404, Contact, FAQ, Quote) verified on desktop and mobile; 0 console errors |
+| Destination country dropdown | **PASS** — `#qDestination` is a native `<select>` populated from local `js/countries.js` with 249 ISO 3166-1 country/territory names in alphabetical order plus a placeholder; empty submit shows "Please select the destination country.", selection appears in the success summary, reset returns to the placeholder; no overflow at desktop or mobile; 0 console errors |
 | Static link & asset integrity | **PASS** — all local links/images/scripts/fonts resolve; no external URLs at runtime |
 | Icon name validation (39 unique icons) | **PASS** — all present in bundled Lucide v0.460.0 |
 | Meta / SEO basics | **PASS** — unique `<title>`, meta description and a single `<h1>` per page |
@@ -70,10 +71,11 @@ In addition, a static source audit verified that every relative `href`/`src` res
 **Quote page & prefill**
 - `quote.html?method=container` preselects **Container**.
 - `quote.html?method=roro` preselects **RO-RO**.
-- Empty submit: 6 required fields flagged (destination, make, model, condition, name, email), inline error messages displayed, first invalid field focused (`qDestination`), no success panel shown.
+- Destination country is a native dropdown populated with 249 ISO 3166-1 countries and territories plus a placeholder, from the local `js/countries.js` data file (no external requests).
+- Empty submit: 6 required fields flagged (destination, make, model, condition, name, email), inline error messages displayed (destination reads "Please select the destination country."), first invalid field focused (`qDestination`), no success panel shown.
 - Invalid email triggers the format message while other fields remain valid.
 - Valid submit: form hides, success panel is revealed and focused; summary shows destination `Kenya — Mombasa`, vehicle `Toyota Land Cruiser Prado 2018 × 2`, method `Container`, name and email.
-- "Send another request" restores the form, clears invalid states and focuses the first field.
+- "Send another request" restores the form, clears invalid states and focuses the first field (`qDestination` returns to the placeholder).
 
 **Contact form**
 - Empty submit: 3 errors (name, email, message), focus moves to `cName`.
@@ -106,6 +108,7 @@ In addition, a static source audit verified that every relative `href`/`src` res
 | 6 | **Image intrinsic `width`/`height` hints did not always match the files** (e.g., portrait truck marked landscape). | Corrected attributes: `inland-truck` 1200×1640, `container-ship` 1400×840, `open-sea` 1400×881, hero 1920×1279. | Full sweep + interaction suite re-run on the final files after this change (results above). |
 | 7 | **AOS animations were suppressed site-wide.** `<html class="no-js">` was never removed, and the fallback rule `.no-js [data-aos] { opacity: 1 !important; transform: none !important; }` overrode AOS's hidden start state and transforms — elements appeared with no motion even though AOS initialised and added `.aos-animate`. | `document.documentElement.classList.remove("no-js")` is now the first step in `js/main.js`. The fallback still applies if JavaScript never runs; if the AOS library is missing, `data-aos` is stripped so content stays visible. | With `set media light no-preference` emulated: home has 33 `[data-aos]` elements; above-fold are at opacity 1; below-fold start at `opacity: 0` with translate (`matrix(...,-100/100)`); sampled mid-transition at `opacity: 0.54`; settled at `opacity: 1` / identity with `aos-animate`. 0 console errors across all 12 pages. |
 | 8 | **On systems with reduced motion enabled, AOS was stripped entirely — no animation at all.** This machine reports `prefers-reduced-motion: reduce` because Windows "Animation effects" is off, so the initial QA never exercised the animated path and the site showed no motion. | AOS now initialises in both modes. Under reduced motion, `js/main.js` uses a 300 ms duration and `css/styles.css` removes transforms and restricts the transition to `opacity`, giving a 280 ms fade-in with no translation or scale; normal motion keeps the 650 ms fade-up/slide. | Measured on `index.html`: system default/reduced → `transform: none`, opacity 0 → 0.78 mid → 1, transition `opacity 0.28s`; normal motion → translate matrix → identity, opacity 0 → 0.29 mid → 1, `0.65s`. All 12 pages: `aos-init` counts match `data-aos` counts, 0 console errors; 24/24 sweep and 31/31 interactions re-run under reduced motion. Screenshots `qa-aos-reveal-reduced-desktop.png`, `qa-aos-reveal-motion-desktop.png`. |
+| 9 | **Select chevrons vanished when invalid or focused.** `.input:focus` and `.field.is-invalid .input` used the `background` shorthand, which wiped the arrow image on `select.input`. | Switched both rules to `background-color` so the dropdown arrow persists in default, hover, focus and invalid states (applies to all selects, including the new destination country dropdown). | Screenshots `qa-destination-dropdown-desktop.png` / mobile show the arrow in the invalid state; selected/focused state and the full 24/24 sweep + 31/31 interactions re-verified. |
 | — | Browser cached an older `main.js` during regression, causing a false failure. | Re-ran in a fresh browser session after closing the old one. | Clean 24/24 and 31/31 on the fresh run. |
 
 ---
@@ -131,6 +134,8 @@ All files are in `research/screenshots/`. Screenshots were captured **after** pr
 | `qa-cta-mobile.png` | Same CTA band on mobile (stacked layout, stronger overlay) |
 | `qa-page-hero-desktop.png` | Quote page hero (previously plain) with its new port-cranes background, desktop |
 | `qa-page-hero-mobile.png` | Same hero on mobile |
+| `qa-destination-dropdown-desktop.png` | Quote form destination-country dropdown after an empty submit (custom error + arrow), desktop |
+| `qa-destination-dropdown-mobile.png` | Same field on mobile |
 | `qa-quote-errors-desktop.png` | Quote form required-field error state |
 | `qa-quote-errors-mobile.png` | Same error state on mobile |
 | `qa-quote-success-desktop.png` | Quote request success summary |
