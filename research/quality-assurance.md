@@ -38,6 +38,7 @@ In addition, a static source audit verified that every relative `href`/`src` res
 | AOS — normal motion (12 pages) | **PASS** — below-fold elements start `opacity: 0` + translate, animate to `opacity: 1` / identity over 650 ms; 0 console errors; see §4 #7–#8 |
 | AOS — reduced motion (12 pages) | **PASS** — below-fold elements start `opacity: 0` with no transform, fade in over 280 ms; 0 console errors; all 12 pages initialise their `[data-aos]` elements (`aos-init` counts match) |
 | CTA backgrounds — 10 CTA bands × 2 viewports | **PASS** — each band's local free-source background photo loads, covers the section (`object-fit: cover`), and keeps text/buttons legible under the gradient overlay; 0 console errors |
+| Page-hero backgrounds — 11 inner-page heroes × 2 viewports | **PASS** — every hero's local free-source photo loads, covers the section (`object-fit: cover`), carries descriptive alt text, and keeps text legible under the gradient overlay; the 4 previously plain heroes (404, Contact, FAQ, Quote) verified on desktop and mobile; 0 console errors |
 | Static link & asset integrity | **PASS** — all local links/images/scripts/fonts resolve; no external URLs at runtime |
 | Icon name validation (39 unique icons) | **PASS** — all present in bundled Lucide v0.460.0 |
 | Meta / SEO basics | **PASS** — unique `<title>`, meta description and a single `<h1>` per page |
@@ -128,6 +129,8 @@ All files are in `research/screenshots/`. Screenshots were captured **after** pr
 | `qa-aos-reveal-reduced-desktop.png` | AOS opacity-only fade mid-reveal on desktop with reduced motion |
 | `qa-cta-desktop.png` | Home page CTA band with its background photo, desktop |
 | `qa-cta-mobile.png` | Same CTA band on mobile (stacked layout, stronger overlay) |
+| `qa-page-hero-desktop.png` | Quote page hero (previously plain) with its new port-cranes background, desktop |
+| `qa-page-hero-mobile.png` | Same hero on mobile |
 | `qa-quote-errors-desktop.png` | Quote form required-field error state |
 | `qa-quote-errors-mobile.png` | Same error state on mobile |
 | `qa-quote-success-desktop.png` | Quote request success summary |
