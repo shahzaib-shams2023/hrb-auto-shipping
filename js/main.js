@@ -15,10 +15,12 @@
     window.lucide.createIcons();
   }
 
-  /* Scroll animations (AOS) ------------------------------------------------ */
-  if (window.AOS && !reduceMotion) {
+  /* Scroll animations (AOS) ------------------------------------------------
+     Reduced motion keeps AOS active for a short opacity-only reveal; the
+     reduced-motion CSS removes all translation/scale transforms. */
+  if (window.AOS) {
     window.AOS.init({
-      duration: 650,
+      duration: reduceMotion ? 300 : 650,
       easing: "ease-out-cubic",
       once: true,
       offset: 70

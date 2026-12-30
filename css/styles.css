@@ -2913,8 +2913,11 @@ textarea.input {
     transition-duration: 0.01ms !important;
   }
 
+  /* Reduced motion: keep a short opacity fade, remove translation/scale. */
   [data-aos] {
-    opacity: 1 !important;
     transform: none !important;
+    transition-property: opacity !important;
+    transition-timing-function: ease !important;
+    transition-duration: 280ms !important;
   }
 }

@@ -23,7 +23,7 @@ Each page was checked in the browser for:
 3. Remaining `data-lucide` placeholders (0 expected — every icon replaced by an SVG).
 4. Uncaught page errors (`errors`) and console errors (`console`), cleared per page.
 5. Structural sanity: exactly one `<h1>`, meta description present, no duplicate IDs, no empty accessible links.
-6. AOS behaviour: pages were scrolled through progressively before full-page screenshots; after issue #7 in §4, the animation path was verified explicitly with `prefers-reduced-motion: no-preference` emulated — below-fold elements start at `opacity: 0` with a translate transform, pass through a mid-transition state, and settle at `opacity: 1` / identity with `.aos-animate`.
+6. AOS behaviour, verified in both motion modes (see §4 #7–#8): with normal motion (`prefers-reduced-motion: no-preference` emulated), below-fold elements start at `opacity: 0` with a translate transform and animate to `opacity: 1` / identity; with reduced motion (the system default on this machine, and also emulated explicitly), they start at `opacity: 0` with `transform: none` and fade to `1` over 280 ms. `.aos-animate` is added in both cases.
 7. Full-page screenshot saved to `research/screenshots/` (`<page>-desktop.png`, `<page>-mobile.png`).
 
 In addition, a static source audit verified that every relative `href`/`src` resolves to a local file, there are no external runtime dependencies, no duplicate IDs within a page, and all 39 unique `data-lucide` icon names exist in Lucide v0.460.0.
@@ -35,7 +35,8 @@ In addition, a static source audit verified that every relative `href`/`src` res
 | Check | Result |
 |---|---|
 | Page sweep — 12 pages × 2 viewports (24 runs) | **PASS** — 0 horizontal overflow, 0 broken images, 0 unrevealed AOS elements, 0 icon placeholders, 0 console/page errors on every run |
-| AOS motion path (reduced motion off, 12 pages) | **PASS** — below-fold elements start hidden + translated, animate on scroll (`aos-animate`), 0 console errors; see §4 #7 |
+| AOS — normal motion (12 pages) | **PASS** — below-fold elements start `opacity: 0` + translate, animate to `opacity: 1` / identity over 650 ms; 0 console errors; see §4 #7–#8 |
+| AOS — reduced motion (12 pages) | **PASS** — below-fold elements start `opacity: 0` with no transform, fade in over 280 ms; 0 console errors; all 12 pages initialise their `[data-aos]` elements (`aos-init` counts match) |
 | Static link & asset integrity | **PASS** — all local links/images/scripts/fonts resolve; no external URLs at runtime |
 | Icon name validation (39 unique icons) | **PASS** — all present in bundled Lucide v0.460.0 |
 | Meta / SEO basics | **PASS** — unique `<title>`, meta description and a single `<h1>` per page |
@@ -101,7 +102,8 @@ In addition, a static source audit verified that every relative `href`/`src` res
 | 4 | **Unbalanced 6-card grids** (4 + 2 cards on desktop) on home, services, RO-RO and container pages. | Changed `.steps` to `minmax(320px, 1fr)` (3 × 2 at desktop) and added `.features-grid--3` for the services building-block grid. | Visual re-review of refreshed screenshots. |
 | 5 | **About page had no photography; `vehicle-inspection.jpg` was unused.** | About page hero now uses `assets/img/vehicle-inspection.jpg`. | Refreshed `about-desktop.png` / `about-mobile.png`. |
 | 6 | **Image intrinsic `width`/`height` hints did not always match the files** (e.g., portrait truck marked landscape). | Corrected attributes: `inland-truck` 1200×1640, `container-ship` 1400×840, `open-sea` 1400×881, hero 1920×1279. | Full sweep + interaction suite re-run on the final files after this change (results above). |
-| 7 | **AOS animations were suppressed site-wide.** `<html class="no-js">` was never removed, and the fallback rule `.no-js [data-aos] { opacity: 1 !important; transform: none !important; }` overrode AOS's hidden start state and transforms — elements appeared with no motion even though AOS initialised and added `.aos-animate`. | `document.documentElement.classList.remove("no-js")` is now the first step in `js/main.js`. The fallback still applies if JavaScript never runs; if AOS is missing or reduced motion is set, `data-aos` is stripped so content stays visible. | With `set media light no-preference` emulated: home has 33 `[data-aos]` elements; above-fold are at opacity 1; below-fold start at `opacity: 0` with translate (`matrix(...,-100/100)`); sampled mid-transition at `opacity: 0.54`; settled at `opacity: 1` / identity with `aos-animate`. 0 console errors across all 12 pages. See `qa-aos-reveal-desktop.png`. |
+| 7 | **AOS animations were suppressed site-wide.** `<html class="no-js">` was never removed, and the fallback rule `.no-js [data-aos] { opacity: 1 !important; transform: none !important; }` overrode AOS's hidden start state and transforms — elements appeared with no motion even though AOS initialised and added `.aos-animate`. | `document.documentElement.classList.remove("no-js")` is now the first step in `js/main.js`. The fallback still applies if JavaScript never runs; if the AOS library is missing, `data-aos` is stripped so content stays visible. | With `set media light no-preference` emulated: home has 33 `[data-aos]` elements; above-fold are at opacity 1; below-fold start at `opacity: 0` with translate (`matrix(...,-100/100)`); sampled mid-transition at `opacity: 0.54`; settled at `opacity: 1` / identity with `aos-animate`. 0 console errors across all 12 pages. |
+| 8 | **On systems with reduced motion enabled, AOS was stripped entirely — no animation at all.** This machine reports `prefers-reduced-motion: reduce` because Windows "Animation effects" is off, so the initial QA never exercised the animated path and the site showed no motion. | AOS now initialises in both modes. Under reduced motion, `js/main.js` uses a 300 ms duration and `css/styles.css` removes transforms and restricts the transition to `opacity`, giving a 280 ms fade-in with no translation or scale; normal motion keeps the 650 ms fade-up/slide. | Measured on `index.html`: system default/reduced → `transform: none`, opacity 0 → 0.78 mid → 1, transition `opacity 0.28s`; normal motion → translate matrix → identity, opacity 0 → 0.29 mid → 1, `0.65s`. All 12 pages: `aos-init` counts match `data-aos` counts, 0 console errors; 24/24 sweep and 31/31 interactions re-run under reduced motion. Screenshots `qa-aos-reveal-reduced-desktop.png`, `qa-aos-reveal-motion-desktop.png`. |
 | — | Browser cached an older `main.js` during regression, causing a false failure. | Re-ran in a fresh browser session after closing the old one. | Clean 24/24 and 31/31 on the fresh run. |
 
 ---
@@ -121,7 +123,8 @@ All files are in `research/screenshots/`. Screenshots were captured **after** pr
 | `qa-destinations-filter-desktop.png` | Region filter set to Africa |
 | `qa-destinations-mobile.png` | Mobile filter pills + filtered region card |
 | `qa-faq-open-desktop.png` | FAQ answer expanded |
-| `qa-aos-reveal-desktop.png` | AOS reveal state on desktop (an element captured mid-transition) |
+| `qa-aos-reveal-motion-desktop.png` | AOS fade-up mid-reveal on desktop with normal motion |
+| `qa-aos-reveal-reduced-desktop.png` | AOS opacity-only fade mid-reveal on desktop with reduced motion |
 | `qa-quote-errors-desktop.png` | Quote form required-field error state |
 | `qa-quote-errors-mobile.png` | Same error state on mobile |
 | `qa-quote-success-desktop.png` | Quote request success summary |
@@ -141,7 +144,7 @@ All files are in `research/screenshots/`. Screenshots were captured **after** pr
 4. **Stock photography.** Several photos show real carrier liveries incidentally (e.g., Wallenius Wilhelmsen, Hapag-Lloyd, ONE). They are illustrative stock imagery under the Pexels/Unsplash licences; no affiliation is implied. Consider replacing with owned or licensed shoot photography at launch. Sources and authors are listed in `research/assets-sources.md`.
 5. **Research access limitation.** JAAF Logi (`jaaflogi.com`) service sub-pages timed out (HTTP 504) during Phase 1. Only its accessible homepage, company profile, sitemap and footer content were used; this is recorded in `research/reference-audit.md`. No content was fabricated from inaccessible pages.
 6. **Out of scope by brief:** backend/CMS, server-side form submission, site search, analytics, and additional languages (site is English only).
-7. **Reduced motion.** When `prefers-reduced-motion: reduce` is active (for example, Windows "Animation effects" turned off), `js/main.js` strips `data-aos` so all content is shown immediately with no motion, and the CSS also resets `[data-aos]` opacity before the script runs. Both paths were verified: the reduced-motion path in the initial headless environment, and the animated path with `prefers-reduced-motion: no-preference` emulated (see §4 #7).
+7. **Reduced motion.** When `prefers-reduced-motion: reduce` is active (on this machine, Windows "Animation effects" is off), AOS still runs, but CSS removes all translate/scale transforms and keeps only a 280 ms opacity fade; the no-JS guard keeps content visible without JavaScript. With normal motion the full 650 ms fade-up/slide plays. Both paths were verified (see §4 #7–#8).
 
 ---
 
@@ -149,6 +152,6 @@ All files are in `research/screenshots/`. Screenshots were captured **after** pr
 
 1. From the project root: `python -m http.server 4173 --bind 127.0.0.1`
 2. Open `http://127.0.0.1:4173/index.html` in a browser for manual comparison with the screenshots.
-3. For automation, open each page at 1440×900 and 390×844 and confirm: no horizontal scrollbar, no broken images, no console errors; then exercise the services dropdown, mobile menu, destinations filter, FAQ items, and both forms (empty submit → error state; valid submit → success summary → reset). To check AOS, emulate normal motion (`prefers-reduced-motion: no-preference`, e.g. CDP `Emulation.setEmulatedMedia`): below-fold elements should start at opacity 0 + translate and animate in on scroll. A headless browser that inherits an OS reduced-motion setting strips `data-aos` and hides this path.
+3. For automation, open each page at 1440×900 and 390×844 and confirm: no horizontal scrollbar, no broken images, no console errors; then exercise the services dropdown, mobile menu, destinations filter, FAQ items, and both forms (empty submit → error state; valid submit → success summary → reset). To check AOS, test both media modes (e.g. CDP `Emulation.setEmulatedMedia`): with `prefers-reduced-motion: no-preference`, below-fold elements start at opacity 0 + translate and animate in on scroll; with `reduce`, they start hidden with `transform: none` and fade in over ~280 ms. Headless browsers inherit the OS reduced-motion setting (off on this machine), so default runs exercise the fade path.
 
 QA automation scripts used for this report are session-scoped (in the temporary scratchpad) and are not part of the deliverable.
